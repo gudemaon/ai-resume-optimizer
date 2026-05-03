@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-theme-mode="system">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JobFit AI - 简历岗位匹配助手</title>
+    <link rel="icon" type="image/png" href="/static/favicon.png" />
+    <link rel="shortcut icon" type="image/png" href="/static/favicon.png" />
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --bg-2: #eef2ff;
+        --card: rgba(255,255,255,.92);
+        --card-strong: #fff;
+        --text: #111827;
+        --muted: #94a3b8;
+        --weak: #64748b;
+        --border: rgba(100,116,139,.2);
+        --primary: #6366f1;
+        --primary-2: #8b5cf6;
+        --primary-text: #fff;
+        --input-bg: #fff;
+        --result-bg: #f8fafc;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --shadow: 0 18px 45px rgba(15,23,42,.08);
+        --debug-bg: #020617;
+        --debug-text: #e5e7eb;
+        color-scheme: light;
+      }
+
+      html[data-theme="dark"] {
+        --bg: #020617;
+        --bg-2: #111827;
+        --card: rgba(15,23,42,.78);
+        --card-strong: rgba(17,24,39,.94);
+        --text: #f5f7fb;
+        --muted: #94a3b8;
+        --weak: #64748b;
+        --border: rgba(148,163,184,.18);
+        --input-bg: rgba(17,24,39,.84);
+        --result-bg: rgba(17,24,39,.68);
+        --shadow: 0 22px 60px rgba(0,0,0,.28);
+        color-scheme: dark;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--primary) 20%, transparent), transparent 28rem),
+          radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--primary-2) 14%, transparent), transparent 26rem),
+          linear-gradient(135deg, var(--bg), var(--bg-2));
+        color: var(--text);
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      button, input, textarea, select { font: inherit; }
+      button { cursor: pointer; }
+      button:disabled { cursor: not-allowed; opacity: .68; }
+      h1,h2,h3,h4,p { margin: 0; }
+
+      .app-shell { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 26px 0 42px; }
+      .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 10px; }
+      .title-block { min-width: 0; }
+      h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.08; letter-spacing: 0; }
+      .hero-copy { margin-top: 8px; color: var(--muted); max-width: 760px; line-height: 1.65; }
+
+      .toolbar { display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 10px; }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 36px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--result-bg);
+        color: var(--text);
+        padding: 0 14px;
+        font-size: 12px;
+        font-weight: 750;
+        white-space: nowrap;
+      }
+      .theme-select { width: 108px; height: 36px; min-height: 36px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 750; color: var(--text); }
+
+      .card {
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(18px);
+      }
+      .card-pad { padding: 22px; }
+      .section-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; font-size: 16px; font-weight: 800; }
+      .section-meta { color: var(--weak); font-size: 12px; font-weight: 600; }
+
+      .input-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 10px; }
+      .field {
+        width: 100%;
+        min-height: 50px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--input-bg);
+        color: var(--text);
+        outline: none;
+        padding: 13px 14px;
+      }
+      textarea.field { min-height: 220px; resize: vertical; line-height: 1.65; }
+      .field::placeholder { color: var(--weak); opacity: 1; }
+      .field:focus { border-color: var(--primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 16%, transparent); }
+
+      .btn {
+        min-height: 40px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--result-bg);
+        color: var(--text);
+        padding: 0 14px;
+      }
+      .sample-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+      .sample-help { color: var(--muted); font-size: 12px; }
+
+      .action-card { margin-top: 20px; padding: 20px; }
+      .primary-action {
+        width: 100%;
+        height: 56px;
+        border: 0;
+        border-radius: 18px;
+        background: linear-gradient(135deg, var(--primary), var(--primary-2));
+        color: var(--primary-text);
+        font-size: 17px;
+        font-weight: 900;
+        box-shadow: 0 18px 44px color-mix(in srgb, var(--primary) 28%, transparent);
+        transition: transform .16s ease, box-shadow .18s ease, opacity .18s ease;
+      }
+      .primary-action:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 24px 56px color-mix(in srgb, var(--primary-2) 34%, transparent); }
+      .primary-action:active:not(:disabled) { transform: scale(.98); }
+      .primary-action.loading {
+        opacity: .78;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+      .primary-action.loading::before {
+        content: "";
+        width: 18px;
+        height: 18px;
+        border-radius: 999px;
+        border: 2px solid rgba(255,255,255,.5);
+        border-top-color: #fff;
+        animation: spin .8s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .action-help, .flow-status { margin-top: 12px; color: var(--muted); font-size: 14px; text-align: center; }
+      .status-message { margin-top: 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--result-bg); color: var(--muted); padding: 10px 12px; font-size: 13px; line-height: 1.6; }
+      .status-message.error { border-color: color-mix(in srgb, var(--error) 52%, var(--border)); color: var(--error); }
+      .status-message.warning { border-color: color-mix(in srgb, var(--warning) 52%, var(--border)); color: var(--warning); }
+      .status-message.success { border-color: color-mix(in srgb, var(--success) 52%, var(--border)); color: var(--success); }
+
+      .preview-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+      .preview-card { border: 1px solid var(--border); border-radius: 18px; background: var(--result-bg); color: var(--muted); padding: 15px; min-height: 104px; }
+      .preview-icon { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin-bottom: 10px; border-radius: 999px; background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: var(--primary-text); font-size: 13px; font-weight: 900; }
+      .preview-card strong { display: block; color: var(--text); font-size: 15px; margin-bottom: 8px; }
+      .preview-card p { font-size: 13px; line-height: 1.65; }
+
+      .result-card { margin-top: 18px; padding: 28px; }
+      .result-main { display: grid; grid-template-columns: 190px minmax(0,1fr); gap: 26px; align-items: center; }
+      .score-big { display: grid; place-items: center; width: 176px; height: 176px; border-radius: 999px; background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 22%, transparent), color-mix(in srgb, var(--primary-2) 22%, transparent)); border: 1px solid var(--border); }
+      .score-big strong { font-size: 46px; line-height: 1; }
+      .score-big span { color: var(--muted); font-size: 13px; }
+      .badge { display: inline-flex; align-items: center; width: fit-content; border: 1px solid var(--border); border-radius: 999px; background: var(--result-bg); color: var(--text); padding: 7px 12px; font-size: 13px; font-weight: 850; }
+      .conclusion { margin-top: 12px; font-size: 18px; line-height: 1.75; }
+      .result-copy { display: grid; gap: 10px; margin-top: 12px; }
+      .result-copy p { line-height: 1.8; }
+      .result-copy strong { color: var(--text); }
+      .score-note { margin-top: 12px; color: var(--weak); font-size: 12px; }
+
+      .analysis-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 18px; margin-top: 18px; }
+      .suggestion-card, .report-card { margin-top: 18px; }
+      .sub-card { border: 1px solid var(--border); border-radius: 18px; background: var(--result-bg); padding: 16px; }
+      .sub-card + .sub-card { margin-top: 12px; }
+      .sub-card h3, .sub-card h4 { margin-bottom: 10px; font-size: 15px; }
+      .sub-card p, .sub-card li { line-height: 1.9; }
+      .sub-card ul { margin: 0; padding-left: 18px; }
+      .keyword-panel { display: grid; gap: 12px; }
+      .chip-list { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 999px; background: var(--card-strong); color: var(--text); padding: 4px 10px; font-size: 12px; }
+
+      .rewrite-list { display: grid; gap: 12px; }
+      .rewrite-card { position: relative; border: 1px solid var(--border); border-radius: 18px; background: var(--result-bg); padding: 18px; }
+      .rewrite-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+      .copy-one-btn { min-height: 32px; border-radius: 999px; font-size: 12px; padding: 0 10px; }
+      .rewrite-card h4 { color: var(--muted); font-size: 12px; margin: 0 0 6px; }
+      .rewrite-card p { line-height: 1.95; }
+      .rewrite-card .improved { color: var(--text); font-weight: 800; }
+      .rewrite-block + .rewrite-block { margin-top: 14px; }
+      .keyword-tiers { display: grid; gap: 10px; }
+      .keyword-tier h4 { margin: 0 0 8px; color: var(--muted); font-size: 12px; }
+      .report-accordion { display: grid; gap: 10px; }
+      .report-accordion details {
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: var(--result-bg);
+        padding: 0;
+      }
+      .report-accordion summary {
+        display: flex;
+        width: 100%;
+        min-height: 46px;
+        border: 0;
+        border-radius: 18px;
+        background: transparent;
+        color: var(--text);
+        padding: 0 16px;
+        font-size: 14px;
+        justify-content: space-between;
+      }
+      .report-accordion .report-panel { padding: 0 16px 16px; }
+      .history-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+      .report-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+      .advanced { margin-top: 16px; color: var(--muted); text-align: center; }
+      details.advanced { padding-top: 8px; }
+      details > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 36px; border: 1px solid var(--border); border-radius: 999px; background: var(--result-bg); color: var(--muted); padding: 0 14px; font-size: 13px; font-weight: 800; }
+      details > summary::-webkit-details-marker { display: none; }
+      .advanced-body { margin-top: 10px; border: 1px solid var(--border); border-radius: 18px; background: var(--card); padding: 18px; box-shadow: var(--shadow); text-align: left; }
+      .advanced-tabs { display: grid; gap: 16px; }
+      .advanced-block { border-top: 1px solid var(--border); padding-top: 16px; }
+      .advanced-block:first-child { border-top: 0; padding-top: 0; }
+      .history-table { width: 100%; border-collapse: collapse; min-width: 680px; }
+      .history-table th, .history-table td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: left; }
+      .history-table th { color: var(--muted); font-size: 12px; }
+      .history-wrap { overflow-x: auto; }
+      .debug-pre { max-height: 300px; overflow: auto; border-radius: 16px; background: var(--debug-bg); color: var(--debug-text); padding: 14px; font-size: 12px; line-height: 1.6; }
+      .settings-dialog { max-width: 680px; margin: 40px auto 0; padding: 22px; }
+      .modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(2,6,23,.65); padding: 16px; }
+      .footer { margin-top: 26px; color: var(--weak); text-align: center; font-size: 12px; }
+      .hidden { display: none !important; }
+      .empty-state, .muted { color: var(--muted); }
+
+      @media (max-width: 860px) {
+        .topbar, .input-grid, .result-main, .analysis-grid { display: grid; grid-template-columns: 1fr; }
+        .toolbar { justify-content: flex-start; flex-wrap: wrap; }
+        .preview-grid { grid-template-columns: 1fr; }
+        .score-big { width: 150px; height: 150px; }
+      }
+
+      @media (max-width: 560px) {
+        .app-shell { width: min(100% - 20px, 1120px); padding-top: 18px; }
+        .card-pad, .result-card { padding: 18px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="title-block">
+          <h1>JobFit AI - 简历岗位匹配助手</h1>
+          <p class="hero-copy">上传简历并粘贴岗位 JD，自动生成匹配评分、短板分析和简历优化建议。</p>
+        </div>
+        <div class="toolbar">
+          <div id="health" class="pill">检查中</div>
+          <select id="themeModeSelect" class="field theme-select" aria-label="主题">
+            <option value="system">跟随系统</option>
+            <option value="light">浅色</option>
+            <option value="dark">深色</option>
+          </select>
+          <button id="openSettingsBtn" class="btn pill">设置</button>
+        </div>
+      </header>
+
+      <section class="input-grid" aria-label="输入区">
+        <div class="card card-pad">
+          <div class="section-title"><span>简历上传</span><span class="section-meta">PDF / Word / 文本</span></div>
+          <input id="resumeFile" type="file" accept=".pdf,.doc,.docx" class="field" />
+          <textarea id="resumeText" class="field" placeholder="上传简历文件，或粘贴简历正文。建议包含：教育背景、技能、项目经历。"></textarea>
+          <div class="sample-row">
+            <button id="sampleResumeBtn" class="btn">填入示例</button>
+            <span class="sample-help">没有真实简历？可以先填入示例体验流程。</span>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="section-title"><span>JD 输入</span><span class="section-meta">岗位描述 / 任职要求</span></div>
+          <textarea id="jdText" class="field" placeholder="粘贴目标岗位 JD。建议包含：岗位描述、任职要求、加分项。"></textarea>
+          <div class="sample-row">
+            <button id="sampleJdBtn" class="btn">填入示例</button>
+            <span class="sample-help">没有真实 JD？可以先填入示例体验流程。</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card action-card" aria-label="主操作区">
+        <button id="matchBtn" class="primary-action">生成匹配报告</button>
+        <p id="workflowStatus" class="action-help">上传简历并输入 JD 后，点击生成匹配报告。</p>
+        <div id="statusMessage" class="status-message hidden"></div>
+      </section>
+
+      <div id="preAnalysisHint" class="preview-grid" aria-label="结果预览">
+        <div class="preview-card"><span class="preview-icon">1</span><strong>匹配评分</strong><p>查看简历与岗位的匹配程度</p></div>
+        <div class="preview-card"><span class="preview-icon">2</span><strong>短板分析</strong><p>定位缺少的技能、项目和经验</p></div>
+        <div class="preview-card"><span class="preview-icon">3</span><strong>改写建议</strong><p>生成可直接复制的简历表达</p></div>
+      </div>
+
+      <section id="resultSection" class="card result-card hidden" aria-label="匹配结果">
+        <div class="section-title"><span>匹配结果</span></div>
+        <div class="result-main">
+          <div class="score-big"><div style="text-align:center;"><strong id="totalScore">--</strong><span>/ 100</span></div></div>
+          <div>
+            <div id="deliveryLevel" class="badge">等待分析</div>
+            <div class="result-copy">
+              <p><strong>结论：</strong><span id="resultConclusion">上传简历并输入 JD 后生成核心结论。</span></p>
+              <p><strong>原因：</strong><span id="resultReason">系统会结合技能、项目、实习和表达质量进行判断。</span></p>
+              <p><strong>下一步：</strong><span id="resultNextStep">生成报告后查看优先补充项。</span></p>
+            </div>
+            <p class="score-note">评分规则：技能 40% · 项目 30% · 实习 15% · 教育 10% · 表达 5%</p>
+          </div>
+        </div>
+        <div class="hidden">
+          <span id="skillScore">--</span><span id="projectScore">--</span><span id="internScore">--</span><span id="educationScore">--</span><span id="exprScore">--</span><span id="scoreRing"></span>
+        </div>
+      </section>
+
+      <section id="analysisSection" class="analysis-grid hidden" aria-label="分析与建议区">
+        <div class="card card-pad">
+          <div class="section-title"><span>主要短板</span></div>
+          <div id="majorWeaknessesCard" class="sub-card hidden"><div id="majorWeaknesses"></div></div>
+        </div>
+        <div class="card card-pad">
+          <div class="section-title"><span>关键词分析</span></div>
+          <div class="keyword-panel">
+            <div id="matchedKeywordsCard" class="sub-card hidden"><h3>命中关键词</h3><div id="matchedKeywords" class="chip-list"></div></div>
+            <div id="missingKeywordsCard" class="sub-card hidden">
+              <h3>缺失关键词</h3>
+              <div id="missingKeywordsTiers" class="keyword-tiers"></div>
+              <div id="missingKeywords" class="chip-list hidden"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="suggestionSection" class="card card-pad suggestion-card hidden" aria-label="简历修改建议">
+        <div class="section-title"><span>简历修改建议</span></div>
+        <div id="sentenceRewrites"></div>
+        <div id="suggestions" class="hidden"></div>
+        <div id="optimizedCard" class="sub-card hidden"><h3>推荐简历写法</h3><div id="optimized"></div></div>
+        <div id="primaryReportActions" class="report-actions hidden">
+          <button id="copyReportBtn" class="btn">复制建议</button>
+          <button id="exportMarkdownBtn" class="btn">导出 Markdown</button>
+          <button id="viewFullReportBtn" class="btn">查看完整报告</button>
+        </div>
+      </section>
+
+      <details id="advancedDetails" class="advanced">
+        <summary>更多功能</summary>
+        <div class="advanced-body">
+          <div class="advanced-tabs">
+            <div class="advanced-block">
+              <h3>解析详情</h3>
+              <div class="input-grid">
+                <div><h4>简历解析详情</h4><div id="resumeCards" style="margin-top:10px;"><div class="empty-state">分析后显示简历摘要。</div></div></div>
+                <div><h4>岗位解析详情</h4><div id="jdCards" style="margin-top:10px;"><div class="empty-state">分析后显示岗位摘要。</div></div></div>
+              </div>
+            </div>
+            <div class="advanced-block">
+              <div class="section-title"><span>完整报告</span><span id="reportLevelBadge" class="badge">未生成</span></div>
+              <div id="completeReport" class="report-accordion"><div class="empty-state">分析完成后显示完整报告。</div></div>
+            </div>
+            <div class="advanced-block">
+              <div class="section-title">
+                <span>历史记录</span>
+                <div class="history-actions">
+                  <button id="refreshHistoryBtn" class="btn">刷新</button>
+                  <button id="showAllHistoryBtn" class="btn">查看全部历史</button>
+                  <button id="clearHistoryBtn" class="btn">清空历史</button>
+                </div>
+              </div>
+              <div id="historyList" class="history-wrap"><div class="empty-state">暂无历史记录</div></div>
+            </div>
+            <div class="advanced-block">
+              <div class="section-title"><span>开发者选项</span></div>
+              <button id="exportJsonBtn" class="btn">导出 JSON</button>
+            </div>
+            <div id="debugArea" class="advanced-block hidden">
+              <label><input id="debugToggle" type="checkbox" /> 显示 JSON 调试信息</label>
+              <div id="debugPanel" class="hidden" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px;">
+                <pre id="resumeJson" class="debug-pre">{}</pre>
+                <pre id="jdJson" class="debug-pre">{}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+      <footer class="footer">JobFit AI · 简历岗位匹配助手</footer>
+    </main>
+
+    <div id="settingsModal" class="modal-backdrop hidden">
+      <div class="card settings-dialog">
+        <div class="section-title"><span>系统设置</span><button id="closeSettingsBtn" class="btn">关闭</button></div>
+        <div style="display:grid;gap:14px;">
+          <label>模型 Model<input id="settingModel" type="text" class="field" placeholder="gpt-4o-mini / deepseek-chat / qwen-plus" /></label>
+          <label>接口 URL<input id="settingBaseUrl" type="text" class="field" placeholder="https://api.openai.com/v1" /></label>
+          <label>API Key<input id="settingApiKey" type="password" class="field" placeholder="留空表示不修改已有 Key" /><span id="apiKeyHint" style="display:block;margin-top:6px;color:var(--muted);font-size:12px;"></span></label>
+          <label style="display:flex;gap:8px;align-items:center;"><input id="clearApiKey" type="checkbox" /> 清除已保存 API Key</label>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:18px;"><button id="saveSettingsBtn" class="btn">保存设置</button></div>
+      </div>
+    </div>
+
+    <script src="/static/app.js?v=final-polish-20260504"></script>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+backend/.env
+*.log
+backend/*.log
+backend/data/
+data/
+.DS_Store
