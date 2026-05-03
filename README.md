@@ -23,6 +23,45 @@
 - AI 调用：OpenAI-compatible Chat Completions API
 - 部署：Docker、Docker Compose
 
+## 一键启动
+
+适合想快速体验的人。无需手动创建虚拟环境，脚本会自动安装依赖、创建配置文件并启动服务。
+
+### Windows
+
+下载项目后，双击根目录的：
+
+```text
+start.bat
+```
+
+或在 PowerShell 里运行：
+
+```powershell
+.\start.bat
+```
+
+启动后打开：
+
+```text
+http://127.0.0.1:8000
+```
+
+### macOS / Linux
+
+```bash
+chmod +x start.sh
+./start.sh
+```
+
+启动后打开：
+
+```text
+http://127.0.0.1:8000
+```
+
+不配置 API Key 也可以直接体验，系统会使用本地规则引擎。需要模型增强时，在页面右上角“设置”里填写模型、接口 URL 和 API Key，或编辑 `backend/.env`。
+
 ## 项目结构
 
 ```text
@@ -50,6 +89,8 @@ ai-resume-optimizer/
 ├─ data/
 │  └─ app.db                     # SQLite 数据库，运行后生成
 ├─ docker-compose.yml
+├─ start.bat                     # Windows 一键启动
+├─ start.sh                      # macOS / Linux 一键启动
 └─ README.md
 ```
 
